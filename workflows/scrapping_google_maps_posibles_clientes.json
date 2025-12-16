@@ -1,0 +1,249 @@
+{
+  "name": "4.- Scrapping Datos Google Maps PARA POSIBLES CLIENTES - GRUPO_RC",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## WebScrapping Google Maps para captura de Marketing Data \n**Explicación** El proceso consiste en la captura de información de ferreterías y su carga a una base de datos de Google, con la finalidad de poder obtener datos para realizar llamadas o contacto o nuevos posibles clientes.",
+        "height": 176,
+        "width": 432
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        144,
+        224
+      ],
+      "id": "6b4b7a7a-783d-4099-b568-d237b4b50f27",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $env.GSHEETS_PROSPECTS_DOC_ID }}",
+          "mode": "list",
+          "cachedResultName": "Coleccion de Datos Ferreterias",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $env.GSHEETS_PROSPECTS_SHEET_NAME }}",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": ""
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        656,
+        624
+      ],
+      "id": "cf7c7692-b499-4976-ad9e-e29cc4f7241a",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "={{ $env.N8N_GSHEETS_CREDENTIAL_ID }}",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        144,
+        448
+      ],
+      "id": "2bfa5ca0-0752-4f79-b956-d7b46c258f32",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.APIFY_GOOGLE_PLACES_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"includeWebResults\": false,\n    \"language\": \"es-419\",\n    \"locationQuery\": \"Lima, Peru\",\n    \"maxCrawledPlacesPerSearch\": 20,\n    \"maxImages\": 0,\n    \"maximumLeadsEnrichmentRecords\": 0,\n    \"scrapeContacts\": false,\n    \"scrapeDirectories\": false,\n    \"scrapeImageAuthors\": false,\n    \"scrapePlaceDetailPage\": false,\n    \"scrapeReviewsPersonalData\": true,\n    \"scrapeTableReservationProvider\": false,\n    \"searchStringsArray\": [\n        \"ferreteria\"\n    ],\n    \"skipClosedPlaces\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        416,
+        448
+      ],
+      "id": "53354c98-1b1c-4640-a145-9eecf493a649",
+      "name": "Extraccion APIFY GMaps"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $env.GSHEETS_PROSPECTS_DOC_ID }}",
+          "mode": "list",
+          "cachedResultName": "Coleccion de Datos Ferreterias",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $env.GSHEETS_PROSPECTS_SHEET_NAME }}",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "NombreTienda": "={{ $json.title }}",
+            "Direccion": "={{ $json.address }}",
+            "Nro Contacto": "={{ $json.phoneUnformatted }}",
+            "Pagina ": "={{ $json.website }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "NombreTienda",
+              "displayName": "NombreTienda",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Direccion",
+              "displayName": "Direccion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nro Contacto",
+              "displayName": "Nro Contacto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Pagina ",
+              "displayName": "Pagina ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1248,
+        432
+      ],
+      "id": "4601d91f-98a9-41f2-8f42-35993c3c0f65",
+      "name": "Insertar Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "={{ $env.N8N_GSHEETS_CREDENTIAL_ID }}",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "title",
+              "field2": "NombreTienda"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.compareDatasets",
+      "typeVersion": 2.3,
+      "position": [
+        912,
+        448
+      ],
+      "id": "c4dee555-a046-4936-9f58-17a1d581497e",
+      "name": "Compare Datasets"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Extraccion APIFY GMaps",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraccion APIFY GMaps": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Compare Datasets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Compare Datasets",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Compare Datasets": {
+      "main": [
+        [
+          {
+            "node": "Insertar Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "32b06de8-de4e-4d1c-b5f0-cca0b7cd5451",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "78oYO2NalhJMrpgV",
+  "tags": []
+}
